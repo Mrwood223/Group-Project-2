@@ -1,9 +1,13 @@
+import os
 import sqlite3, secrets, hashlib
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from http.cookies import SimpleCookie
 from urllib.parse import parse_qs
 
-db = sqlite3.connect("app.db")
+DB_PATH = os.environ.get("DB_PATH", "app.db")
+HOST = os.environ.get("HOST", "127.0.0.1")
+PORT = int(os.environ.get("PORT", "8000"))
+db = sqlite3.connect(DB_PATH)
 
 
 def hash_pw(pw, salt=None):
@@ -64,5 +68,5 @@ class Handler(BaseHTTPRequestHandler):
         self.send(302, "", f"sid={sid}; HttpOnly; Path=/", "/")
 
 
-print("Running on http://localhost:8000")
-HTTPServer(("localhost", 8000), Handler).serve_forever()
+print(f"Running on http://localhost:{PORT}", flush=True)
+HTTPServer((HOST, PORT), Handler).serve_forever()
