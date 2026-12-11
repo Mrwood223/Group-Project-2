@@ -1,0 +1,9 @@
+Test 28 [Task 2 (stale sessions)] No absolute session lifetime: activity keeps a sid alive forever
+Timestamp: 2026-12-10T19:58:51
+Verdict: FINDING
+Note: sid still valid after 7 days -> 200; a stolen sid kept warm by an attacker never expires
+
+--- Same sid after 7 days of requests every 29 minutes
+< HTTP 200
+< Content-Type: application/json
+< Body: {"items":[{"id":1,"name":"Laptop","owner_id":1,"quantity":1},{"id":2,"name":"USB-C cables","owner_id":1,"quantity":4}]}

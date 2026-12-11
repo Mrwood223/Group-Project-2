@@ -1,0 +1,44 @@
+Test 32 [Task 2 (input handling)] A JSON array body causes a 500 on login and item creation
+Timestamp: 2026-12-10T19:58:52
+Verdict: FINDING
+Note: status codes (500, 500, 500)
+
+--- POST /api/login body ["user1"]
+> POST http://localhost:8000/api/login
+> Content-Type: application/json
+> Body: ["user1"]
+< HTTP 500
+< Content-Type: text/html; charset=utf-8
+< Body: <!doctype html>
+<html lang=en>
+<title>500 Internal Server Error</title>
+<h1>Internal Server Error</h1>
+<p>The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.</p>
+
+--- POST /api/items body ["x"]
+> POST http://localhost:8000/api/items
+> Cookie: sid=RLDcH1WnpyzS4j9YOpZ5hCiKrEdW-BPTYZ37raOV3kQ
+> Content-Type: application/json
+> Body: ["x"]
+< HTTP 500
+< Content-Type: text/html; charset=utf-8
+< Body: <!doctype html>
+<html lang=en>
+<title>500 Internal Server Error</title>
+<h1>Internal Server Error</h1>
+<p>The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.</p>
+
+--- POST /api/items quantity 2**64
+> POST http://localhost:8000/api/items
+> Cookie: sid=RLDcH1WnpyzS4j9YOpZ5hCiKrEdW-BPTYZ37raOV3kQ
+> Content-Type: application/json
+> Body: {"name": "big", "quantity": 18446744073709551616}
+< HTTP 500
+< Content-Type: text/html; charset=utf-8
+< Body: <!doctype html>
+<html lang=en>
+<title>500 Internal Server Error</title>
+<h1>Internal Server Error</h1>
+<p>The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.</p>
+
+Cause: json_body() returns any JSON value, then code calls data.get() (AttributeError on a list); huge ints overflow SQLite's 64-bit INTEGER.

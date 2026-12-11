@@ -1,0 +1,19 @@
+Test 24 [SR8 / SR6] Logout expires the cookie client-side and kills the sid server-side
+Timestamp: 2026-12-10T19:58:44
+Verdict: PASS
+Note: Set-Cookie expires cookie: True; replay -> 401
+
+--- POST /api/logout
+> POST http://localhost:8000/api/logout
+> Cookie: sid=zFo0RQ4igKLgL0cIKBo6aUN9yJX5wXPzYTCuE_IuVFw
+< HTTP 200
+< Content-Type: application/json
+< Set-Cookie: sid=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; HttpOnly; Path=/; SameSite=Strict
+< Body: {"ok":true}
+
+--- Replay old sid after logout
+> GET http://localhost:8000/api/items
+> Cookie: sid=zFo0RQ4igKLgL0cIKBo6aUN9yJX5wXPzYTCuE_IuVFw
+< HTTP 401
+< Content-Type: application/json
+< Body: {"error":"authentication required"}

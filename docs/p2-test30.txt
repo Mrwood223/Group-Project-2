@@ -1,0 +1,10 @@
+Test 30 [Task 2 (session store DoS)] Unauthenticated requests each create a stored session row
+Timestamp: 2026-12-10T19:58:52
+Verdict: FINDING
+Note: 300 anonymous rows created with no login (322/s)
+
+300 cookieless GET / in 0.9s -> 300 distinct sids issued
+
+10/10 sampled sids are stored server-side (re-sending them gets no new cookie)
+
+Each row lives 30 min, and the DELETE sweep runs on every request, so an attacker can grow the table without limit and slow every request.

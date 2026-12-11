@@ -1,0 +1,15 @@
+Test 25 [Task 2 (credential stuffing)] Login has no rate limit or lockout
+Timestamp: 2026-12-10T19:58:48
+Verdict: FINDING
+Note: 50 failures, no 429/lockout, account still logs in (12 guesses/s)
+
+50 wrong passwords for user1 in 4.2s -> status codes [401]
+
+--- Correct password immediately afterwards
+> POST http://localhost:8000/api/login
+> Content-Type: application/json
+> Body: {"username": "user1", "password": "user1pass"}
+< HTTP 200
+< Content-Type: application/json
+< Set-Cookie: sid=hkfPvL5tl7z2gG71dziL_ZLUXc2MDYQhnUvDHmeon8o; HttpOnly; Path=/; SameSite=Strict
+< Body: {"user":{"role":"user","username":"user1"}}

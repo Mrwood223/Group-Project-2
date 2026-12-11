@@ -1,0 +1,13 @@
+Test 21 [SR2] Login sids are unique, 43-char URL-safe base64 (256 bits)
+Timestamp: 2026-12-10T19:58:43
+Verdict: PASS
+Note: unique=True, lengths={43} (43 chars = 32 random bytes = 256 bits)
+
+Sample sids:
+IyTI9e4Sovjn1STuVmyONbPNBQBldpEPo60wvs2552o
+NUxhHZML3mne3HOfhONdGQ92Xu6OIHgmSSQXh1aBheA
+jLQh3spWHapbH8qRbgJ-1xxBNqHMVA_Zc9xfJgBSfaA
+Kx5oZGtbgX8z2E1FuuQkBfT14N-2x-S_nXAmF48w7Gw
+RvAiUqMGSydN2J8DnBJnBIcb02ujrIn7VLQB9jK7jGs
+
+30 logins -> 30 unique sids, lengths {43}, url-safe charset: True

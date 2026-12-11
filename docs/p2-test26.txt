@@ -1,0 +1,8 @@
+Test 26 [Task 2 (user enumeration)] Login response time reveals whether a username exists
+Timestamp: 2026-12-10T19:58:50
+Verdict: FINDING
+Note: 87 ms vs 2 ms (44.6x)
+
+median over 15 wrong-password logins: existing user1 = 86.8 ms, nonexistent user = 1.9 ms, ratio 44.6x
+
+Cause: login() only calls check_password_hash() when the user row exists, so the slow scrypt hash is skipped for unknown usernames. Body and status are identical (401).

@@ -1,0 +1,15 @@
+Test 27 [Task 2 (cookie flags)] Session cookie attributes
+Timestamp: 2026-12-10T19:58:50
+Verdict: FINDING
+Note: {'httponly': True, 'samesite=strict': True, 'secure': False}; Secure is missing, so the sid would be sent over plain HTTP if deployed without TLS
+
+--- POST /api/login
+> POST http://localhost:8000/api/login
+> Content-Type: application/json
+> Body: {"username": "user1", "password": "user1pass"}
+< HTTP 200
+< Content-Type: application/json
+< Set-Cookie: sid=ffYZLPjpNb8jJZD8f8X6Iyd-7WgLOR3jvdpCSApgb-s; HttpOnly; Path=/; SameSite=Strict
+< Body: {"user":{"role":"user","username":"user1"}}
+
+flags present: {'httponly': True, 'samesite=strict': True, 'secure': False}; sid ever in URL: False

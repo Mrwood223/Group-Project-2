@@ -1,0 +1,14 @@
+Test 23 [SR7 / SR6] Expired and logged-out sids are deleted from the sessions table
+Timestamp: 2026-12-10T19:58:44
+Verdict: PASS
+Note: before=(1, 1), after=(0, 0)
+
+--- user2 logs out
+< HTTP 200
+< Content-Type: application/json
+< Set-Cookie: sid=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; HttpOnly; Path=/; SameSite=Strict
+< Body: {"ok":true}
+
+rows in sessions table before: idle=1, logged-out=1
+
+rows after logout + 30:01 idle + one request: idle=0, logged-out=0

@@ -1,0 +1,19 @@
+Test 29 [Task 2 (stale sessions)] Logout ends only one session; other sids for the user stay valid
+Timestamp: 2026-12-10T19:58:51
+Verdict: FINDING
+Note: unlimited concurrent sessions; B -> 200 after A logged out
+
+--- Log out session A
+> POST http://localhost:8000/api/logout
+> Cookie: sid=7iFOyzM03fTusVvPYmGZ04VAdgaKL-29nGXELEaJU6k
+< HTTP 200
+< Content-Type: application/json
+< Set-Cookie: sid=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; HttpOnly; Path=/; SameSite=Strict
+< Body: {"ok":true}
+
+--- Session B (e.g. a stolen copy) after A logged out
+> GET http://localhost:8000/api/items
+> Cookie: sid=cYtfrI8FmnUY21432d-Z6cQPcNBJWI_ozd-v81no-5Q
+< HTTP 200
+< Content-Type: application/json
+< Body: {"items":[{"id":1,"name":"Laptop","owner_id":1,"quantity":1},{"id":2,"name":"USB-C cables","owner_id":1,"quantity":4}]}

@@ -1,0 +1,46 @@
+Test 31 [Task 2 (SQL injection)] SQL injection in login is blocked
+Timestamp: 2026-12-10T19:58:52
+Verdict: PASS
+Note: all payloads -> [401, 401, 401, 401, 401]
+
+--- username="' OR '1'='1" password='x'
+> POST http://localhost:8000/api/login
+> Content-Type: application/json
+> Body: {"username": "' OR '1'='1", "password": "x"}
+< HTTP 401
+< Content-Type: application/json
+< Body: {"error":"invalid username or password"}
+
+--- username="admin'--" password='x'
+> POST http://localhost:8000/api/login
+> Content-Type: application/json
+> Body: {"username": "admin'--", "password": "x"}
+< HTTP 401
+< Content-Type: application/json
+< Body: {"error":"invalid username or password"}
+
+--- username='admin' password="' OR '1'='1"
+> POST http://localhost:8000/api/login
+> Content-Type: application/json
+> Body: {"username": "admin", "password": "' OR '1'='1"}
+< HTTP 401
+< Content-Type: application/json
+< Body: {"error":"invalid username or password"}
+
+--- username='" OR 1=1--' password='x'
+> POST http://localhost:8000/api/login
+> Content-Type: application/json
+> Body: {"username": "\" OR 1=1--", "password": "x"}
+< HTTP 401
+< Content-Type: application/json
+< Body: {"error":"invalid username or password"}
+
+--- username="admin' /*" password="*/ OR '1'='1"
+> POST http://localhost:8000/api/login
+> Content-Type: application/json
+> Body: {"username": "admin' /*", "password": "*/ OR '1'='1"}
+< HTTP 401
+< Content-Type: application/json
+< Body: {"error":"invalid username or password"}
+
+Defense: every query uses ? placeholders (sqlite3 parameter binding), and the password is checked with check_password_hash, never in SQL.

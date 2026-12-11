@@ -1,0 +1,21 @@
+Test 20 [SR1 / SR2 / QAS1] Attacker-chosen sid value is never adopted at login
+Timestamp: 2026-12-10T19:58:41
+Verdict: PASS
+Note: issued sid differs: True; planted sid -> 401
+
+--- POST /api/login with planted sid
+> POST http://localhost:8000/api/login
+> Cookie: sid=attacker-chosen-value-123
+> Content-Type: application/json
+> Body: {"username": "user1", "password": "user1pass"}
+< HTTP 200
+< Content-Type: application/json
+< Set-Cookie: sid=6V3vUXm6m-R6i-2J_cxGFOw61SO75YRn5gx0QkRRwTs; HttpOnly; Path=/; SameSite=Strict
+< Body: {"user":{"role":"user","username":"user1"}}
+
+--- Planted sid on protected endpoint
+> GET http://localhost:8000/api/items
+> Cookie: sid=attacker-chosen-value-123
+< HTTP 401
+< Content-Type: application/json
+< Body: {"error":"authentication required"}

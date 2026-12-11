@@ -1,0 +1,14 @@
+Test 22 [SR6 / QAS3] Session expires after 30 min idle (fake clock, target's own code)
+Timestamp: 2026-12-10T19:58:44
+Verdict: PASS
+Note: 29:59 idle -> 200, 30:00 idle -> 401
+
+--- Same session after 29:59 idle
+< HTTP 200
+< Content-Type: application/json
+< Body: {"items":[{"id":1,"name":"Laptop","owner_id":1,"quantity":1},{"id":2,"name":"USB-C cables","owner_id":1,"quantity":4}]}
+
+--- Fresh session after exactly 30:00 idle
+< HTTP 401
+< Content-Type: application/json
+< Body: {"error":"authentication required"}

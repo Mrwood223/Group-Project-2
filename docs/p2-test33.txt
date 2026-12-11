@@ -1,0 +1,23 @@
+Test 33 [Task 2 (CSRF)] Cross-site form posts cannot log in or create items
+Timestamp: 2026-12-10T19:58:52
+Verdict: PASS
+Note: login -> 401, create -> 400
+
+--- Form-encoded login
+> POST http://localhost:8000/api/login
+> Content-Type: application/x-www-form-urlencoded
+> Body: username=user1&password=user1pass
+< HTTP 401
+< Content-Type: application/json
+< Body: {"error":"invalid username or password"}
+
+--- Form-encoded item create with a valid cookie
+> POST http://localhost:8000/api/items
+> Cookie: sid=jJcQ6htGoPF_vM6O3380fVVem5Ph5uc_pZ_E9r83IO8
+> Content-Type: application/x-www-form-urlencoded
+> Body: name=csrf&quantity=1
+< HTTP 400
+< Content-Type: application/json
+< Body: {"error":"send JSON with name (text) and quantity (number)"}
+
+Defense: writes require Content-Type: application/json (a cross-site form can't send that without a CORS preflight), and SameSite=Strict keeps the cookie off cross-site requests. Logout takes no body, so it relies on SameSite alone.

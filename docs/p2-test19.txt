@@ -1,0 +1,43 @@
+Test 19 [SR1 / SR2 / QAS1] Session fixation: anonymous sid replaced and deleted on login
+Timestamp: 2026-12-10T19:58:40
+Verdict: PASS
+Note: old != new: True; old sid -> 401; old sid deleted: True; new sid -> 200
+
+--- GET / (attacker records the anonymous sid)
+> GET http://localhost:8000/
+< HTTP 200
+< Content-Type: application/json
+< Set-Cookie: sid=Ee01kSgGdZkODC6U0Fu5JTxJFq9gci2TIUSLT_-cYdE; HttpOnly; Path=/; SameSite=Strict
+< Body: {"message":"11th hour inventory API - see README"}
+
+--- POST /api/login as user1 while browser holds the attacker's sid
+> POST http://localhost:8000/api/login
+> Cookie: sid=Ee01kSgGdZkODC6U0Fu5JTxJFq9gci2TIUSLT_-cYdE
+> Content-Type: application/json
+> Body: {"username": "user1", "password": "user1pass"}
+< HTTP 200
+< Content-Type: application/json
+< Set-Cookie: sid=t6lnyNU_OR42rSKXXb8Arv1W5U93NTkbCgR3Om-jJ2Q; HttpOnly; Path=/; SameSite=Strict
+< Body: {"user":{"role":"user","username":"user1"}}
+
+--- Attacker uses the old sid on a protected endpoint
+> GET http://localhost:8000/api/items
+> Cookie: sid=Ee01kSgGdZkODC6U0Fu5JTxJFq9gci2TIUSLT_-cYdE
+< HTTP 401
+< Content-Type: application/json
+< Body: {"error":"authentication required"}
+
+--- GET / with old sid: a new Set-Cookie means the old sid is no longer in the store
+> GET http://localhost:8000/
+> Cookie: sid=Ee01kSgGdZkODC6U0Fu5JTxJFq9gci2TIUSLT_-cYdE
+< HTTP 200
+< Content-Type: application/json
+< Set-Cookie: sid=UlVgr_IgUX5eVxbRbrmLVwx27a1ymzJB-CRZtVDW_lo; HttpOnly; Path=/; SameSite=Strict
+< Body: {"message":"11th hour inventory API - see README"}
+
+--- Victim's new sid still works
+> GET http://localhost:8000/api/items
+> Cookie: sid=t6lnyNU_OR42rSKXXb8Arv1W5U93NTkbCgR3Om-jJ2Q
+< HTTP 200
+< Content-Type: application/json
+< Body: {"items":[{"id":1,"name":"Laptop","owner_id":1,"quantity":1},{"id":2,"name":"USB-C cables","owner_id":1,"quantity":4}]}
